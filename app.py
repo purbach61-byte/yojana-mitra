@@ -3,6 +3,7 @@ import uuid
 import base64
 import tempfile
 import threading
+from datetime import date
 from flask import Flask, request, jsonify, render_template, abort
 from gnani_client import transcribe, speak, ask_llm
 from matcher import find_schemes, get_all, get_one
@@ -11,6 +12,8 @@ from eligibility import evaluate
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # reject uploads over 5 MB
 LOCK = threading.Lock()  # Gnani accounts may allow only one active request at a time
+USAGE = {"day": date.today(), "n": 0}
+DAILY_LIMIT = 300  # voice questions per day
 
 LANGS = {
     "hi-IN": ("हिन्दी", "Hindi"), "bn-IN": ("বাংলা", "Bengali"), "en-IN": ("English", "English"),
@@ -114,6 +117,13 @@ def about():
 
 @app.route("/ask", methods=["POST"])
 def ask():
+    today = date.today()
+    if USAGE["day"] != today:
+        USAGE["day"], USAGE["n"] = today, 0
+    if USAGE["n"] >= DAILY_LIMIT:
+        return jsonify({"error": "Daily demo limit reached. Please try again tomorrow."})
+    USAGE["n"] += 1
+
     lang = request.form.get("lang", "hi-IN")
     if lang not in LANGS:
         lang = "hi-IN"
@@ -140,7 +150,7 @@ def ask():
             "audio": base64.b64encode(audio).decode(),
         })
     except Exception as e:
-        print("ASK ERROR:", e)  # you see this in your terminal only
+        print("ASK ERROR:", e)  # you see this in your terminal or Render logs only
         msg = "Sorry, something went wrong. Please try again in a moment."
         if "429" in str(e):
             msg = "The service is busy. Please wait a few seconds and try again."
