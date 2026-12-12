@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ s.name_en }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div class="wrap">
+  <div class="crumbs" style="padding:0 0 8px"><a href="/">Home</a> › <a href="/schemes">Schemes</a> › {{ s.name_en }}</div>
+  <h1>{{ s.name_en }}</h1><div style="color:var(--mut)">{{ s.name_hi }}</div>
+</div></div>
+<div class="wrap" style="margin-top:22px"><div class="two">
+  <div>
+    <div class="detail"><h2>About this scheme</h2><p>{{ s.summary_en }}</p></div>
+    <div class="detail"><h2>Who can apply</h2><p>{{ s.eligibility_en }}</p></div>
+    <div class="detail"><h2>What you get</h2><p>{{ s.benefit_en }}</p></div>
+    <div class="detail"><h2>Documents you may need</h2>
+      <ul class="checklist">{% for d in s.documents_en.split('|') %}<li>{{ d }}</li>{% endfor %}</ul></div>
+    <div class="detail"><h2>Step by step: how to apply</h2>
+      <ol class="stepsl">{% for t in s.steps_en.split('|') %}<li>{{ t }}</li>{% endfor %}</ol></div>
+    <div class="detail"><h2>Dates and deadlines</h2>
+      <p>{{ s.deadline_en if s.deadline_en else 'No verified date is listed here. Please check the official website for current dates.' }}</p></div>
+    <div class="notice">Details can change. Please confirm on the official website or at your nearest CSC before you apply.</div>
+  </div>
+  <aside class="side">
+    <span class="badge">{{ s.category }}</span>
+    <p><b>Official source</b><br><a href="{{ s.link }}" target="_blank" rel="noopener">{{ s.link }}</a></p>
+    <p class="vstat {{ 'ok' if s.verified_on else 'warn' }}">
+      {% if s.verified_on %}✔ Checked against the official source on {{ s.verified_on }}
+      {% else %}⚠ Not yet re-checked against the official source by our team. Please confirm on the official site.{% endif %}</p>
+    <p><a class="btn navy" href="{{ s.link }}" target="_blank" rel="noopener">Official website →</a></p>
+    <p><a class="btn pri" href="/assistant">🎤 Ask about this by voice</a></p>
+  </aside>
+</div></div>
+{% endblock %}

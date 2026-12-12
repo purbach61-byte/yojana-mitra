@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Voice Assistant{% endblock %}
+{% block content %}
+<div class="pagehead"><div class="wrap"><h1>Voice Assistant</h1></div></div>
+<div class="wrap"><div class="assistant">
+  <div class="pills">
+    {% for code, n in LANGS.items() %}<button class="pill" data-lang="{{ code }}">{{ n[0] }}</button>{% endfor %}
+  </div>
+  <div class="micbox">
+    <button id="btn" title="Tap and speak">🎤</button>
+    <div id="hint">Choose your language, tap the microphone and ask your question</div>
+    <div class="stepbar"><span class="st" id="s1">Listening</span><span class="st" id="s2">Finding scheme</span><span class="st" id="s3">Speaking</span></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <p class="notice" style="margin-top:20px">Answers come only from the verified scheme list. Please confirm details on the official website. Your recording is used only to answer your question and is not stored.</p>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='assistant.js') }}"></script>{% endblock %}

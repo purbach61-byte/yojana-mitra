@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="pagehead"><div class="wrap"><h1>About Yojana Mitra</h1></div></div>
+<div class="wrap" style="max-width:820px;margin-top:22px">
+  <div class="detail"><h2>Why we built this</h2>
+    <p>Many people who qualify for government schemes never apply because the forms and websites are in English or hard to read. Yojana Mitra lets anyone ask a question by voice, in their own language, and hear a simple answer.</p></div>
+  <div class="detail"><h2>How it works</h2>
+    <p>Your speech is converted to text by Gnani Prisma. Gnani Evon finds the best matching scheme from our verified list and writes a short answer using only that scheme's details. Gnani Timbre then speaks the answer in your language.</p></div>
+  <div class="detail"><h2>Languages</h2>
+    <p>{% for code, n in LANGS.items() %}{{ n[1] }}{{ ', ' if not loop.last }}{% endfor %}.
+    Odia is not yet supported by the speech models we use, so it is planned for the future.</p></div>
+  <div class="detail"><h2>Data and privacy</h2>
+    <p>Scheme details come from official government websites and are linked on each page. Recordings are sent to Gnani only to produce your answer, and our server deletes them straight afterwards.</p></div>
+  <div class="notice"><b>Disclaimer:</b> Yojana Mitra is an independent hackathon project. It is not affiliated with any government body and it cannot confirm eligibility.</div>
+</div>
+{% endblock %}

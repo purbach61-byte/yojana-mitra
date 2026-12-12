@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Eligibility Check{% endblock %}
+{% block content %}
+{% macro yn(name, label) %}
+<fieldset class="q"><legend>{{ label }}</legend>
+  <label><input type="radio" name="{{ name }}" value="yes"> Yes</label>
+  <label><input type="radio" name="{{ name }}" value="no"> No</label>
+  <label><input type="radio" name="{{ name }}" value="unsure" checked> Not sure / prefer not to say</label>
+</fieldset>
+{% endmacro %}
+<div class="pagehead"><div class="wrap"><h1>Eligibility Check</h1></div></div>
+<div class="wrap" style="max-width:820px;margin-top:22px">
+
+{% if results is not none %}
+  <div class="notice"><b>Not a decision.</b> These schemes may be relevant to you, based only on your answers. Only the government office can confirm if you qualify. Open each scheme to see the documents and the official link.</div>
+  <div style="margin-top:16px;display:grid;gap:14px">
+  {% for r in results %}
+    <article class="scard res {{ r.status }}">
+      <span class="badge {{ r.status }}">{{ 'Looks relevant for you' if r.status == 'likely' else 'Possibly relevant, check the rules' }}</span>
+      <h3>{{ r.scheme.name_en }}</h3>
+      <div>{{ r.scheme.summary_en }}</div>
+      <div class="why">Who it is for: {{ r.why }}</div>
+      <a class="more" href="/scheme/{{ r.scheme.id }}">Documents, steps and official link →</a>
+    </article>
+  {% else %}
+    <p>No scheme in our list matched your answers. Try the <a href="/assistant">voice assistant</a> or visit your nearest CSC or panchayat office.</p>
+  {% endfor %}
+  </div>
+  {% if hidden %}<p style="color:var(--mut);font-size:.9rem">{{ hidden }} scheme(s) were left out because your answers do not match their basic rules.</p>{% endif %}
+  <p><a class="btn navy" href="/check">Start again</a></p>
+
+{% else %}
+  <div class="notice">We do <b>not</b> ask for your name, Aadhaar, phone number or bank details, and we do not save your answers. Skip anything you prefer not to answer.</div>
+  <form method="post" class="checkform">
+    <fieldset class="q"><legend>Which state do you live in?</legend>
+      <select name="state"><option value="">Select state</option>
+        {% for st in states %}<option value="{{ st }}">{{ st }}</option>{% endfor %}
+      </select></fieldset>
+    <fieldset class="q"><legend>What is your main work?</legend>
+      <select name="occupation">
+        <option value="unsure">Prefer not to say</option>
+        <option value="farmer">Farmer</option>
+        <option value="worker">Daily wage worker or labourer</option>
+        <option value="self_employed">Own small business or shop</option>
+        <option value="student">Student</option>
+        <option value="homemaker">Homemaker</option>
+        <option value="unemployed">Looking for work</option>
+        <option value="salaried">Salaried job</option>
+        <option value="other">Other</option>
+      </select></fieldset>
+    <fieldset class="q"><legend>Gender</legend>
+      <select name="gender"><option value="unsure">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></fieldset>
+    <fieldset class="q"><legend>Your age</legend>
+      <input type="number" name="age" min="0" max="120" placeholder="Age in years"></fieldset>
+    <fieldset class="q"><legend>Do you live in a village or a city?</legend>
+      <label><input type="radio" name="area" value="rural"> Village (rural)</label>
+      <label><input type="radio" name="area" value="urban"> City or town</label>
+      <label><input type="radio" name="area" value="" checked> Prefer not to say</label></fieldset>
+    {{ yn('land', 'Does your family own farmland?') }}
+    {{ yn('house', 'Does your family live in a pucca (permanent) house?') }}
+    {{ yn('bank', 'Do you have a bank account?') }}
+    {{ yn('tax', 'Does anyone in your family pay income tax?') }}
+    {{ yn('girl', 'Is there a girl child below 10 years in your family?') }}
+    <button class="btn pri" type="submit">Find schemes for me</button>
+  </form>
+{% endif %}
+</div>
+{% endblock %}

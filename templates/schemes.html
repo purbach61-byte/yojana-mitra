@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Browse Schemes{% endblock %}
+{% block content %}
+<div class="pagehead"><div class="wrap"><h1>Browse Schemes</h1></div></div>
+<div class="wrap">
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Search schemes, for example farmer, health, house..." aria-label="Search schemes">
+  </div>
+  <div class="toolbar" style="margin-top:0">
+    <button class="fchip on" data-cat="">All</button>
+    {% for c in cats %}<button class="fchip" data-cat="{{ c }}">{{ ICONS.get(c, '') }} {{ c }}</button>{% endfor %}
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))" id="list">
+    {% for s in schemes %}
+    <article class="scard" data-cat="{{ s.category }}" data-text="{{ (s.name_en ~ ' ' ~ s.name_hi ~ ' ' ~ s.summary_en ~ ' ' ~ s.category)|lower }}">
+      <span class="badge">{{ s.category }}</span>
+      <h3>{{ s.name_en }}</h3>
+      <div class="hi">{{ s.name_hi }}</div>
+      <div>{{ s.summary_en }}</div>
+      <a class="more" href="/scheme/{{ s.id }}">View details →</a>
+    </article>
+    {% endfor %}
+  </div>
+  <p id="none" style="display:none">No scheme found. Try the voice assistant instead.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var q = document.getElementById('q'), chips = document.querySelectorAll('.fchip'), cards = document.querySelectorAll('.scard');
+var cat = new URLSearchParams(location.search).get('cat') || '';
+function run(){
+  var t = q.value.toLowerCase().trim(), n = 0;
+  cards.forEach(function(c){
+    var ok = (!cat || c.dataset.cat === cat) && (!t || c.dataset.text.indexOf(t) > -1);
+    c.style.display = ok ? '' : 'none'; if (ok) n++;
+  });
+  chips.forEach(function(b){ b.classList.toggle('on', b.dataset.cat === cat); });
+  document.getElementById('none').style.display = n ? 'none' : 'block';
+}
+chips.forEach(function(b){ b.onclick = function(){ cat = b.dataset.cat; run(); }; });
+q.oninput = run; run();
+</script>
+{% endblock %}

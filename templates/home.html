@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Find the government scheme meant for you, just by speaking.</h1>
+    <p>Ask your question in your own language. Yojana Mitra listens, finds the right scheme, and explains it in simple words, out loud.</p>
+    <a class="btn pri" href="/assistant">🎤 Ask by voice</a>
+    <a class="btn ghost" href="/schemes">Browse schemes</a>
+  </div>
+  <div class="panel">
+    <h3>Choose your language</h3>
+    <small>{{ LANGS|length }} Indian languages supported</small>
+    <div class="chips">
+      {% for code, n in LANGS.items() %}<a class="chip" href="/assistant?lang={{ code }}">{{ n[0] }}</a>{% endfor %}
+    </div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <h2 class="title">Browse by need</h2><p>{{ total }} schemes in the guide.</p>
+  <div class="grid">
+    {% for c, n in cats.items() %}
+    <a class="cat" href="/schemes?cat={{ c|urlencode }}"><span class="ico">{{ ICONS.get(c, '📄') }}</span><b>{{ c }}</b><small>{{ n }} scheme{{ 's' if n > 1 }}</small></a>
+    {% endfor %}
+  </div>
+</div></section>
+<section class="block"><div class="wrap">
+  <h2 class="title">What you can do here</h2><p>Four simple steps from question to application.</p>
+  <div class="steps3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <a class="stepc" href="/assistant" style="text-decoration:none;color:inherit"><span class="num">🎤</span><h3>Ask by voice</h3>Speak in your language and hear the answer.</a>
+    <a class="stepc" href="/schemes" style="text-decoration:none;color:inherit"><span class="num">🔎</span><h3>Find schemes</h3>Browse by farmers, health, housing, education and more.</a>
+    <a class="stepc" href="/check" style="text-decoration:none;color:inherit"><span class="num">✔</span><h3>Check eligibility</h3>Answer a few simple questions. No personal details needed.</a>
+    <a class="stepc" href="/schemes" style="text-decoration:none;color:inherit"><span class="num">📄</span><h3>Apply with a guide</h3>See documents, steps and the official link.</a>
+  </div>
+</div></section>
+<section class="block band"><div class="wrap">
+  <h2 class="title">How it works</h2><p>No typing and no forms.</p>
+  <div class="steps3">
+    <div class="stepc"><span class="num">1</span><h3>Speak</h3>Tap the microphone and ask in your language, for example "I have two acres of land. What help can I get?"</div>
+    <div class="stepc"><span class="num">2</span><h3>We find the scheme</h3>The assistant matches your question to the schemes in our verified list.</div>
+    <div class="stepc"><span class="num">3</span><h3>Listen</h3>You hear the answer in simple words, with a link to the official website to apply.</div>
+  </div>
+</div></section>
+
+<section class="block"><div class="wrap">
+  <div class="notice"><b>Please note:</b> This guide helps you find schemes, but it cannot confirm that you qualify. Rules and amounts can change. Always confirm on the official website or at your nearest Common Service Centre (CSC) or panchayat office.</div>
+</div></section>
+{% endblock %}

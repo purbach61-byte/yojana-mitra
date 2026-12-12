@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Home{% endblock %} · Yojana Mitra</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="tricolor"><i></i><i></i><i></i></div>
+<div class="topbar"><div class="wrap">
+  <span>Independent citizen-help project · Not an official government website</span>
+  <span class="tools"><a href="#main">Skip to content</a>
+    <button id="fsm" aria-label="Smaller text">A-</button><button id="fs0" aria-label="Normal text">A</button><button id="fsp" aria-label="Larger text">A+</button></span>
+</div></div>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><span class="logo">योजना</span><span><b>Yojana Mitra</b><small>योजना मित्र · Voice guide to government schemes</small></span></a>
+  <nav>
+    <a href="/" class="{{ 'on' if request.path == '/' }}">Home</a>
+    <a href="/assistant" class="{{ 'on' if request.path == '/assistant' }}">Voice Assistant</a>
+    <a href="/check" class="{{ 'on' if request.path == '/check' }}">Eligibility Check</a>
+    <a href="/schemes" class="{{ 'on' if request.path.startswith('/scheme') }}">Browse Schemes</a>
+    <a href="/about" class="{{ 'on' if request.path == '/about' }}">About</a>
+  </nav>
+</div></header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer><div class="wrap">
+  <b>Yojana Mitra</b> · Built for HackOdisha 6.0 with Gnani speech and language AI.<br>
+  This is not an official government website. Scheme details can change, so always confirm on the official site or at your nearest CSC or panchayat office.
+</div></footer>
+<script>
+(function(){
+  var size = 16;
+  try { size = parseInt(localStorage.getItem('fs') || '16'); } catch(e) {}
+  function apply(){ document.documentElement.style.fontSize = size + 'px'; try { localStorage.setItem('fs', size); } catch(e) {} }
+  document.getElementById('fsm').onclick = function(){ size = Math.max(13, size - 1); apply(); };
+  document.getElementById('fs0').onclick = function(){ size = 16; apply(); };
+  document.getElementById('fsp').onclick = function(){ size = Math.min(22, size + 1); apply(); };
+  apply();
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
