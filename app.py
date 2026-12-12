@@ -50,6 +50,9 @@ Rules for the answer:
 - Never ask for or repeat Aadhaar numbers, bank account numbers, phone numbers or OTPs.
 - If nothing fits, say you could not find a matching scheme and suggest the nearest CSC or panchayat
   office. Never say that help is not available.
+  - Write plain sentences only. Do not use bullet points, asterisks, headings or lists.
+- Mention at most 2 schemes in the answer.
+- Never guess details the person did not say, such as their age. If an age or other condition matters, say it as "if you are 70 or above".
 
 Schemes:
 {context}"""
@@ -74,7 +77,7 @@ def parse_reply(reply, schemes):
     reply = reply.strip()
     lines = reply.split("\n", 1)
     if not lines[0].upper().startswith("IDS"):
-        return [], reply
+        return [], reply.replace("*", "").replace("#", "").strip()
     answer = lines[1].strip() if len(lines) > 1 else ""
     by_id = {s["id"]: s for s in schemes}
     found = []
