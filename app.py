@@ -1,4 +1,6 @@
 import os
+import re
+import time
 import uuid
 import base64
 import tempfile
@@ -6,14 +8,14 @@ import threading
 from datetime import date
 from flask import Flask, request, jsonify, render_template, abort
 from gnani_client import transcribe, speak, ask_llm
-from matcher import find_schemes, get_all, get_one
+from matcher import get_all, get_one
 from eligibility import evaluate
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # reject uploads over 5 MB
 LOCK = threading.Lock()  # Gnani accounts may allow only one active request at a time
 USAGE = {"day": date.today(), "n": 0}
-DAILY_LIMIT = 300  # voice questions per day
+DAILY_LIMIT = 150  # voice questions per day
 
 LANGS = {
     "hi-IN": ("हिन्दी", "Hindi"), "bn-IN": ("বাংলা", "Bengali"), "en-IN": ("English", "English"),
@@ -32,18 +34,24 @@ STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh
           "Lakshadweep", "Puducherry"]
 
 SYSTEM = """You help people with low literacy understand Indian government schemes.
-Answer ONLY from the scheme information below.
-Reply in {lang}. Use very simple words and at most 4 short sentences.
-Write every number and amount in words, never in digits.
-Never say the person is definitely eligible. Say they may be eligible and should confirm at the office.
-If they ask how to apply or which documents are needed, use the Documents and Steps below.
-Only mention a date if the information below gives one.
-Never ask for or repeat Aadhaar numbers, bank account numbers, phone numbers or OTPs.
-If the person says such a number, tell them not to share it.
-If no scheme matches, never say that help is not available. Say you could not find a matching scheme
-and suggest the nearest CSC or panchayat office.
+Use ONLY the schemes listed below.
+The first line of your reply must be exactly: IDS: followed by the ids of the 1 or 2 best schemes,
+separated by commas, or IDS: NONE if nothing fits.
+Then, on the next lines, write the answer in {lang}.
+Rules for the answer:
+- Use very simple words and at most 3 short sentences.
+- If the person describes themselves (state, age, gender, work) without a clear question, choose the
+  schemes they may qualify for from those details. Only choose schemes for their state or for all of India.
+  Never choose a scheme they are clearly too old or too young for.
+- Say they may be eligible and should confirm at the office. Never say they are definitely eligible.
+- Write every number and amount in words, never in digits.
+- If they ask how to apply or which documents are needed, use the Documents and Steps.
+- Only mention a date if the scheme information gives one.
+- Never ask for or repeat Aadhaar numbers, bank account numbers, phone numbers or OTPs.
+- If nothing fits, say you could not find a matching scheme and suggest the nearest CSC or panchayat
+  office. Never say that help is not available.
 
-Scheme information:
+Schemes:
 {context}"""
 
 
@@ -52,17 +60,29 @@ def inject():
     return {"LANGS": LANGS, "ICONS": ICONS}
 
 
-def build_context(schemes):
-    if not schemes:
-        return "NO MATCHING SCHEME FOUND."
-    parts = []
-    for s in schemes:
-        parts.append(
-            f"Scheme: {s['name_en']}\nWho can apply: {s['eligibility_en']}\nBenefit: {s['benefit_en']}\n"
-            f"Documents: {s['documents_en'].replace('|', ', ')}\n"
-            f"Steps: {s['steps_en'].replace('|', ' Then ')}\n"
-            f"Dates: {s['deadline_en'] or 'No verified date. Check the official site.'}")
-    return "\n\n".join(parts)
+def catalog_text(schemes):
+    return "\n\n".join(
+        f"ID {s['id']}: {s['name_en']} (state: {s['state']})\n"
+        f"Who can apply: {s['eligibility_en']}\nBenefit: {s['benefit_en']}\n"
+        f"Documents: {s['documents_en'].replace('|', ', ')}\n"
+        f"Steps: {s['steps_en'].replace('|', ' Then ')}\n"
+        f"Dates: {s['deadline_en'] or 'No verified date. Check the official site.'}"
+        for s in schemes)
+
+
+def parse_reply(reply, schemes):
+    reply = reply.strip()
+    lines = reply.split("\n", 1)
+    if not lines[0].upper().startswith("IDS"):
+        return [], reply
+    answer = lines[1].strip() if len(lines) > 1 else ""
+    by_id = {s["id"]: s for s in schemes}
+    found = []
+    for n in re.findall(r"\d+", lines[0]):
+        s = by_id.get(int(n))
+        if s and s not in found:
+            found.append(s)
+    return found[:2], answer
 
 
 @app.route("/")
@@ -137,12 +157,20 @@ def ask():
             if fh.read(4) != b"RIFF":
                 return jsonify({"error": "Audio format not supported. Please try again."})
         with LOCK:
+            t0 = time.time()
             text, _ = transcribe(path, lang)
+            t1 = time.time()
             if not text.strip():
                 return jsonify({"error": "Could not hear anything. Please try again."})
-            schemes = find_schemes(text)
-            answer = ask_llm(SYSTEM.format(lang=LANGS[lang][1], context=build_context(schemes)), text)
+            all_schemes = get_all()
+            reply = ask_llm(SYSTEM.format(lang=LANGS[lang][1], context=catalog_text(all_schemes)), text)
+            schemes, answer = parse_reply(reply, all_schemes)
+            if not answer:
+                answer = reply
+            t2 = time.time()
             audio = speak(answer, language=lang)
+            t3 = time.time()
+            print(f"TIMING listen={t1 - t0:.1f}s think={t2 - t1:.1f}s speak={t3 - t2:.1f}s")
         return jsonify({
             "transcript": text,
             "schemes": [{"id": s["id"], "name": s["name_en"]} for s in schemes],
