@@ -1,12 +1,12 @@
 # Each rule is (field, allowed values), or ("age", (min, max)).
-# needs_check=True means we cannot tell from our questions alone, so the best result is "maybe".
+# needs_check=True means our questions can't confirm everything, so the best result is "maybe".
 RULES = {
  "pm-kisan":   {"must": [("land", ["yes"]), ("tax", ["no"])], "needs_check": True,
                 "why": "Meant for farmer families who own cultivable land."},
  "pm-fasal-bima": {"must": [("occupation", ["farmer"])], "needs_check": False,
                 "why": "Meant for farmers, including tenant farmers."},
  "ayushman":   {"must": [], "needs_check": True,
-                "why": "Depends on official family lists, so please check your name on the official site."},
+                "why": "Families on official lists, and every citizen aged 70 and above, are covered."},
  "pmay-g":     {"must": [("area", ["rural"]), ("house", ["no"])], "needs_check": True,
                 "why": "Meant for rural families without a proper house, chosen from official lists."},
  "ujjwala":    {"must": [("gender", ["female"]), ("age", (18, 120))], "needs_check": True,
@@ -25,8 +25,10 @@ RULES = {
                          ("occupation", ["farmer", "worker", "unemployed", "homemaker", "other"])],
                 "needs_check": True,
                 "why": "Meant for rural households whose adults can do unskilled manual work."},
- "subhadra":   {"must": [("gender", ["female"]), ("age", (21, 60)), ("tax", ["no"])], "needs_check": True,
-                "why": "Meant for women of Odisha aged 21 to 60. Other exclusions apply."},
+ "subhadra":   {"must": [("gender", ["female"]), ("age", (21, 59)), ("tax", ["no"])], "needs_check": True,
+                "why": "Meant for women of Odisha aged 21 or above and below 60. Other conditions apply."},
+ "mbpy":       {"must": [("age", (60, 120))], "needs_check": True,
+                "why": "Meant for residents of Odisha aged 60 or above. Widows of any age can also apply."},              
 }
 
 

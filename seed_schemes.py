@@ -22,7 +22,7 @@ SCHEMES = [
   deadline_en="", link="https://pmfby.gov.in", verified_on=""),
   dict(slug="ayushman", name_en="Ayushman Bharat PM-JAY", name_hi="आयुष्मान भारत पीएम-जय", category="Health", state="All India",
   summary_en="Free hospital treatment up to ₹5 lakh per family per year. All citizens aged 70 and above are also covered.",
-  eligibility_en="Families on the scheme's official lists. All senior citizens aged 70 and above are eligible whatever their income, and get a separate Ayushman Vay Vandana card.",
+  eligibility_en="Families on the scheme's official lists. Senior citizens aged 70 and above are eligible whatever their income, with a separate Ayushman Vay Vandana card. People under 70 qualify only if their family is on the official lists.",
   benefit_en="Cashless treatment up to ₹5 lakh per family per year at listed hospitals. Citizens aged 70 and above get their own ₹5 lakh cover, and those already in a covered family get an extra ₹5 lakh for themselves.",
   how_en="Check eligibility on pmjay.gov.in or at a listed hospital. Citizens aged 70 and above can apply for the Vay Vandana card online, through the Ayushman app, at a CSC or at a listed hospital.",
   documents_en="Aadhaar (e-KYC is required)|Age proof, for citizens aged 70 and above|Ration card or family ID|Mobile number linked to Aadhaar",
@@ -101,6 +101,14 @@ SCHEMES = [
   steps_en="Read the guidelines on subhadra.odisha.gov.in|Apply online, or ask at a CSC, Anganwadi centre or block office|Complete e-KYC|Make sure your bank account is linked to Aadhaar and accepts direct transfers|Check your application status on the portal",
   deadline_en="Fresh applications for 2026-27 ran from 1 to 30 April 2026, for women who had not applied earlier. Check subhadra.odisha.gov.in for any new window.",
   link="https://subhadra.odisha.gov.in", verified_on="12 Dec 2026"),
+   dict(slug="mbpy", name_en="Madhu Babu Pension Yojana (Odisha)", name_hi="मधुबाबू पेंशन योजना (ओडिशा)", category="Pension & Savings", state="Odisha",
+  summary_en="A monthly pension for older people of Odisha aged 60 or above. Widows and some other vulnerable people can also apply.",
+  eligibility_en="Residents of Odisha aged 60 or above. Widows of any age and some disabled or other vulnerable persons are also covered. People who already get a similar pension are not eligible. There may be other conditions, such as poverty or income checks, so read the official guidelines.",
+  benefit_en="A monthly pension paid by the state. The amount depends on age and category, and sources show different figures, so check the current amount on the official site.",
+  how_en="Get the free form from the Block Development Officer's office, or apply online on the SSEPD Odisha portal.",
+  documents_en="Proof of age (birth certificate, school certificate or voter list)|Aadhaar|Passport-size photographs|Death certificate of the husband, for widows",
+  steps_en="Get the application form from the Block Development Officer's office, or find the scheme on the SSEPD Odisha portal|Fill in the form|Attach proof of age and photographs, and a death certificate if you are a widow|Submit it at the office or online|Ask the office about the status of your application",
+  deadline_en="", link="https://ssepd.odisha.gov.in", verified_on="12 Dec 2026"),
 ]
 
 con = sqlite3.connect("schemes.db")

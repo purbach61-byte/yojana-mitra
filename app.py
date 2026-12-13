@@ -9,7 +9,7 @@ from datetime import date
 from flask import Flask, request, jsonify, render_template, abort
 from gnani_client import transcribe, speak, ask_llm
 from matcher import get_all, get_one
-from eligibility import evaluate
+from eligibility import evaluate, RULES
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # reject uploads over 5 MB
@@ -39,10 +39,19 @@ The first line of your reply must be exactly: IDS: followed by the ids of the 1 
 separated by commas, or IDS: NONE if nothing fits.
 Then, on the next lines, write the answer in {lang}.
 Rules for the answer:
+- Only say a condition applies to the person if they said so themselves. Never say that a scheme "matches your profile".
+- If a benefit is only for an age group the person is not in (for example 70 and above when they are 60), do not present it as theirs. Say it depends on the family being on the official list, or leave that scheme out.
+- Keep the whole answer to 3 short sentences.
+- Write plain sentences only. Do not use bullet points, asterisks, headings or lists.
 - Use very simple words and at most 3 short sentences.
+- Mention at most 2 schemes in the answer.
+- Never guess details the person did not say, such as their age. If an age or other condition matters,
+  say it as "if you are 70 or above".
+- Respect age limits exactly. "Age limit: 21 to 59 years only" means a 60-year-old must never be offered that scheme.
+- Never choose a scheme for one state unless the person said they live in that state.
+- Never choose a scheme for women only unless the person said they are a woman.
 - If the person describes themselves (state, age, gender, work) without a clear question, choose the
-  schemes they may qualify for from those details. Only choose schemes for their state or for all of India.
-  Never choose a scheme they are clearly too old or too young for.
+  schemes they may qualify for from those details.
 - Say they may be eligible and should confirm at the office. Never say they are definitely eligible.
 - Write every number and amount in words, never in digits.
 - If they ask how to apply or which documents are needed, use the Documents and Steps.
@@ -50,9 +59,6 @@ Rules for the answer:
 - Never ask for or repeat Aadhaar numbers, bank account numbers, phone numbers or OTPs.
 - If nothing fits, say you could not find a matching scheme and suggest the nearest CSC or panchayat
   office. Never say that help is not available.
-  - Write plain sentences only. Do not use bullet points, asterisks, headings or lists.
-- Mention at most 2 schemes in the answer.
-- Never guess details the person did not say, such as their age. If an age or other condition matters, say it as "if you are 70 or above".
 
 Schemes:
 {context}"""
@@ -63,10 +69,18 @@ def inject():
     return {"LANGS": LANGS, "ICONS": ICONS}
 
 
+def age_note(slug):
+    for field, allowed in RULES.get(slug, {}).get("must", []):
+        if field == "age" and allowed[1] < 120:
+            return f"Age limit: {allowed[0]} to {allowed[1]} years only."
+    return ""
+
+
 def catalog_text(schemes):
     return "\n\n".join(
         f"ID {s['id']}: {s['name_en']} (state: {s['state']})\n"
-        f"Who can apply: {s['eligibility_en']}\nBenefit: {s['benefit_en']}\n"
+        f"Who can apply: {s['eligibility_en']} {age_note(s['slug'])}\n"
+        f"Benefit: {s['benefit_en']}\n"
         f"Documents: {s['documents_en'].replace('|', ', ')}\n"
         f"Steps: {s['steps_en'].replace('|', ' Then ')}\n"
         f"Dates: {s['deadline_en'] or 'No verified date. Check the official site.'}"
@@ -79,6 +93,7 @@ def parse_reply(reply, schemes):
     if not lines[0].upper().startswith("IDS"):
         return [], reply.replace("*", "").replace("#", "").strip()
     answer = lines[1].strip() if len(lines) > 1 else ""
+    answer = answer.replace("*", "").replace("#", "").strip()
     by_id = {s["id"]: s for s in schemes}
     found = []
     for n in re.findall(r"\d+", lines[0]):
@@ -169,7 +184,7 @@ def ask():
             reply = ask_llm(SYSTEM.format(lang=LANGS[lang][1], context=catalog_text(all_schemes)), text)
             schemes, answer = parse_reply(reply, all_schemes)
             if not answer:
-                answer = reply
+                answer = reply.replace("*", "").replace("#", "").strip()
             t2 = time.time()
             audio = speak(answer, language=lang)
             t3 = time.time()
